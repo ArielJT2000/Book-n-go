@@ -30,6 +30,7 @@ abstract final class AppStrings {
   static const beach = 'Playa';
   static const adventure = 'Aventura';
   static const culture = 'Cultura';
+  static const cruises = 'Cruceros';
 
   // Trips
   static const upcomingTrips = 'Próximos viajes';
@@ -51,8 +52,11 @@ abstract final class AppStrings {
 
   // Documents
   static const travelDocuments = 'Documentos de viaje';
+  static const vouchers = 'Boucher';
   static const noDocuments = 'Sin documentos';
   static const noDocumentsSubtitle = 'Los PDFs de tu viaje aparecerán aquí';
+  static const continueAsGuest = 'Ver catálogo sin registrarme';
+  static const contactAdvisor = 'Contactar asesor';
 
   // Notifications
   static const noNotifications = 'Sin notificaciones';

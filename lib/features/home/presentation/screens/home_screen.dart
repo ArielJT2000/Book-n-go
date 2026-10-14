@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:book_n_go/core/constants/agency_info.dart';
 import 'package:book_n_go/core/constants/app_strings.dart';
 import 'package:book_n_go/core/router/app_router.dart';
+import 'package:book_n_go/core/session/app_session.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
+import 'package:book_n_go/core/utils/external_links.dart';
+import 'package:book_n_go/features/catalog/catalog_categories.dart';
 import 'package:book_n_go/features/home/presentation/widgets/category_chip.dart';
+import 'package:book_n_go/features/home/data/proposal_store.dart';
+import 'package:book_n_go/features/home/presentation/widgets/design_trip_panel.dart';
+import 'package:book_n_go/features/home/presentation/widgets/web_sections.dart';
 import 'package:book_n_go/features/notifications/presentation/widgets/flight_alert_banner.dart';
 import 'package:book_n_go/shared/data/mock/mock_trips.dart';
+import 'package:book_n_go/shared/models/travel_package.dart';
 import 'package:book_n_go/shared/models/trip.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -18,168 +26,338 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedCategory = 0;
-  int _navIndex = 0;
+  final _categoriesKey = GlobalKey();
+  final _topPull = ValueNotifier<double>(0);
+  bool _designOpen = false;
 
-  static const _categoryIcons = [
-    Icons.pets_rounded,
-    Icons.music_note_rounded,
-    Icons.beach_access_rounded,
-    Icons.terrain_rounded,
-    Icons.museum_rounded,
-  ];
+  @override
+  void dispose() {
+    _topPull.dispose();
+    super.dispose();
+  }
 
-  static const _categoryColors = [
-    AppColors.primary,
-    AppColors.secondary,
-    AppColors.primaryDark,
-    Color(0xFF6B3DFF),
-    Color(0xFF9B5CFF),
-  ];
+  bool _trackPull(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    final pull = notification.metrics.pixels < 0 ? -notification.metrics.pixels : 0.0;
+    if ((pull - _topPull.value).abs() < 0.5) return false;
+    _topPull.value = pull;
+    return false;
+  }
+
+  void _scrollToCategories() {
+    final target = _categoriesKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      alignment: 0.05,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final upcomingTrip = MockData.trips
-        .where((t) => t.status == TripStatus.upcoming)
-        .firstOrNull;
-    final unreadAlerts =
-        MockData.notifications.where((n) => !n.isRead).length;
+    final isGuest = AppSession.isGuest;
+    final upcomingTrip = isGuest
+        ? null
+        : MockData.trips
+              .where((t) => t.status == TripStatus.upcoming)
+              .firstOrNull;
+    final notices = MockData.visibleNotifications(isGuest: isGuest);
+    final unreadAlerts = notices.where((n) => !n.isRead).length;
+    final featured = MockData.sortedByPrice(
+      MockData.packages.where((pkg) => pkg.category != 'Honduras'),
+    ).take(4).toList();
 
+    return PopScope(
+      canPop: !_designOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _designOpen) {
+          setState(() => _designOpen = false);
+        }
+      },
+      child: Stack(
+        children: [
+          _homeScaffold(isGuest, upcomingTrip, notices, unreadAlerts, featured),
+          if (_designOpen)
+            Positioned.fill(
+              child: DesignTripPanel(
+                onClose: () => setState(() => _designOpen = false),
+                onSubmit: (proposal) async {
+                  setState(() => _designOpen = false);
+                  final saved = await ProposalStore.save(proposal);
+                  if (!context.mounted) return;
+                  await ExternalLinks.advisor(
+                    context,
+                    message: proposal.whatsAppMessage,
+                  );
+                  if (!saved && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Se abrió WhatsApp, pero la propuesta no se guardó. Revisa Firestore.',
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _homeScaffold(
+    bool isGuest,
+    Trip? upcomingTrip,
+    List<FlightNotification> notices,
+    int unreadAlerts,
+    List<TravelPackage> featured,
+  ) {
     return Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
+      backgroundColor: AppColors.background,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _trackPull,
+        child: ValueListenableBuilder<double>(
+          valueListenable: _topPull,
+          builder: (context, pull, scroll) {
+            return Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: pull,
+                  child: const ColoredBox(color: dreamSkyTop),
+                ),
+                scroll!,
+              ],
+            );
+          },
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+          SliverToBoxAdapter(child: DreamHero(onExplore: _scrollToCategories)),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.explore,
+                          style: AppTextStyles.displayMedium,
+                        ),
+                        Text(
+                          '¿A dónde quieres ir?',
+                          style: AppTextStyles.bodyLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Perfil',
+                    onPressed: () => context.push(AppRoutes.profile),
+                    icon: const Icon(Icons.person_outline),
+                  ),
+                  if (!isGuest)
+                    IconButton(
+                      tooltip: AppStrings.myTrips,
+                      onPressed: () => context.push(AppRoutes.myTrips),
+                      icon: const Icon(Icons.luggage_outlined),
+                    ),
+                  IconButton(
+                    onPressed: () => context.push(AppRoutes.notifications),
+                    icon: Badge(
+                      isLabelVisible: unreadAlerts > 0,
+                      label: Text('$unreadAlerts'),
+                      child: const Icon(Icons.notifications_outlined),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (isGuest)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppStrings.explore,
-                            style: AppTextStyles.displayMedium,
+                child: Material(
+                  color: AppColors.primary.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Estás viendo el catálogo como invitado. El asesor da seguimiento a la compra por WhatsApp, sin registro.',
+                            style: TextStyle(height: 1.35),
                           ),
-                          Text(
-                            '¿A dónde quieres ir?',
-                            style: AppTextStyles.bodyLarge,
-                          ),
-                        ],
-                      ),
+                        ),
+                        TextButton(
+                          onPressed: () => context.go(AppRoutes.login),
+                          child: const Text(AppStrings.signIn),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () => context.push(AppRoutes.notifications),
-                      icon: Badge(
-                        isLabelVisible: unreadAlerts > 0,
-                        label: Text('$unreadAlerts'),
-                        child: const Icon(Icons.notifications_outlined),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-            if (MockData.notifications.any((n) => !n.isRead))
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-                  child: FlightAlertBanner(),
-                ),
+          if (notices.any((n) => !n.isRead))
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: FlightAlertBanner(),
               ),
-            if (upcomingTrip != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: _UpcomingTripCard(trip: upcomingTrip),
-                ),
-              ),
+            ),
+          if (upcomingTrip != null)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  AppStrings.categories,
-                  style: AppTextStyles.headlineMedium,
-                ),
+                padding: const EdgeInsets.all(20),
+                child: _UpcomingTripCard(trip: upcomingTrip),
               ),
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 56,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  itemCount: MockData.categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (context, index) {
-                    return CategoryChip(
-                      label: MockData.categories[index],
-                      icon: _categoryIcons[index],
-                      color: _categoryColors[index],
-                      isSelected: _selectedCategory == index,
-                      onTap: () {
-                        setState(() => _selectedCategory = index);
-                        context.push(
-                          '/catalog/${MockData.categories[index]}',
-                        );
-                      },
-                    );
-                  },
-                ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+              child: Text(
+                AppStrings.categories,
+                key: _categoriesKey,
+                style: AppTextStyles.headlineMedium,
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppStrings.featuredPackages,
-                      style: AppTextStyles.headlineMedium,
-                    ),
-                    TextButton(
-                      onPressed: () => context.push(AppRoutes.featuredPackages),
-                      child: const Text(AppStrings.seeAll),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              sliver: SliverList.separated(
-                itemCount: MockData.packages.take(4).length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 56,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                itemCount: CatalogCategories.all.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
-                  final pkg = MockData.packages[index];
-                  return _FeaturedPackageTile(
-                    title: pkg.title,
-                    destination: pkg.destination,
-                    price: pkg.price,
-                    imageUrl: pkg.imageUrl,
-                    onTap: () => context.push('/catalog/${pkg.category}'),
+                  final category = CatalogCategories.all[index];
+                  return CategoryChip(
+                    label: category.name,
+                    icon: category.icon,
+                    color: category.color,
+                    isSelected: _selectedCategory == index,
+                    onTap: () {
+                      setState(() => _selectedCategory = index);
+                      context.push('/catalog/${category.name}');
+                    },
                   );
                 },
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+              child: TailorMadeBanner(
+                onDesign: () => setState(() => _designOpen = true),
+                onWhatsApp: () => ExternalLinks.advisor(
+                  context,
+                  message: 'Hola, quiero diseñar mi viaje con Book N Go.',
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    AppStrings.featuredPackages,
+                    style: AppTextStyles.headlineMedium,
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.featuredPackages),
+                    child: const Text(AppStrings.seeAll),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                'De menor a mayor precio',
+                style: AppTextStyles.bodySmall,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList.separated(
+              itemCount: featured.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final pkg = featured[index];
+                return _FeaturedPackageTile(
+                  title: pkg.title,
+                  destination: pkg.destination,
+                  price: pkg.price,
+                  imageUrl: pkg.imageUrl,
+                  onTap: () => context.push('/packages/${pkg.id}'),
+                );
+              },
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              child: AgentInviteBanner(
+                onApply: () => ExternalLinks.advisor(
+                  context,
+                  message:
+                      'Hola, quiero aplicar como agente de viajes de Book N Go.',
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Card(
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.support_agent_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text(AppStrings.contactAdvisor),
+                  subtitle: Text(AgencyInfo.advisorWhatsAppLabel),
+                  trailing: const Icon(Icons.chat_rounded),
+                  onTap: () => ExternalLinks.advisor(context),
+                ),
+              ),
+            ),
+          ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _navIndex,
+        selectedIndex: 0,
         onDestinationSelected: (index) {
-          setState(() => _navIndex = index);
           switch (index) {
-            case 0:
-              break;
             case 1:
-              context.go(AppRoutes.myTrips);
+              context.push(AppRoutes.featuredPackages);
             case 2:
-              if (upcomingTrip != null) {
-                context.push('/documents/${upcomingTrip.id}');
-              }
+              context.push(AppRoutes.vouchers);
+            case 3:
+              context.push(AppRoutes.agency);
           }
         },
         destinations: const [
@@ -189,14 +367,19 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Explorar',
           ),
           NavigationDestination(
-            icon: Icon(Icons.luggage_outlined),
-            selectedIcon: Icon(Icons.luggage),
-            label: 'Viajes',
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view_rounded),
+            label: 'Catálogo',
           ),
           NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder),
-            label: 'Docs',
+            icon: Icon(Icons.confirmation_number_outlined),
+            selectedIcon: Icon(Icons.confirmation_number),
+            label: 'Boucher',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront),
+            label: 'Empresa',
           ),
         ],
       ),
@@ -228,10 +411,7 @@ class _UpcomingTripCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                Colors.transparent,
-                Colors.black.withValues(alpha: 0.7),
-              ],
+              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.7)],
             ),
           ),
           padding: const EdgeInsets.all(16),
@@ -323,8 +503,8 @@ class _FeaturedPackageTile extends StatelessWidget {
                 ),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.only(right: 12),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
               child: Icon(Icons.chevron_right, color: AppColors.textHint),
             ),
           ],

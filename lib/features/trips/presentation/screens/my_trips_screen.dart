@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:book_n_go/core/constants/app_strings.dart';
 import 'package:book_n_go/core/router/app_router.dart';
+import 'package:book_n_go/core/session/app_session.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/app_scaffold.dart';
@@ -15,15 +16,30 @@ class MyTripsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final upcoming =
-        MockData.trips.where((t) => t.status != TripStatus.completed).toList();
-    final past =
-        MockData.trips.where((t) => t.status == TripStatus.completed).toList();
+    if (AppSession.isGuest) {
+      return AppScaffold(
+        title: AppStrings.myTrips,
+        body: EmptyState(
+          icon: Icons.luggage_outlined,
+          title: AppStrings.noTrips,
+          subtitle:
+              'Inicia sesión para ver tus viajes. El catálogo se puede revisar sin cuenta.',
+          actionLabel: AppStrings.signIn,
+          onAction: () => context.go(AppRoutes.login),
+        ),
+      );
+    }
+
+    final upcoming = MockData.trips
+        .where((t) => t.status != TripStatus.completed)
+        .toList();
+    final past = MockData.trips
+        .where((t) => t.status == TripStatus.completed)
+        .toList();
     final dateFormat = DateFormat('d MMM yyyy', 'es');
 
     return AppScaffold(
       title: AppStrings.myTrips,
-      showBackButton: false,
       body: MockData.trips.isEmpty
           ? EmptyState(
               icon: Icons.luggage_outlined,
@@ -167,7 +183,7 @@ class _TripListTile extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textHint),
+            Icon(Icons.chevron_right, color: AppColors.textHint),
           ],
         ),
       ),

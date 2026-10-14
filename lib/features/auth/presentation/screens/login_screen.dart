@@ -1,8 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:book_n_go/core/auth/auth_messages.dart';
 import 'package:book_n_go/core/constants/app_assets.dart';
 import 'package:book_n_go/core/constants/app_strings.dart';
 import 'package:book_n_go/core/router/app_router.dart';
+import 'package:book_n_go/core/session/app_session.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/google_g_logo.dart';
@@ -19,7 +22,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
-  bool _isGmailLoading = false;
   bool _obscurePassword = true;
 
   @override
@@ -30,21 +32,69 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage('Escribe tu correo y tu contraseña.');
+      return;
+    }
+
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (mounted) {
-      setState(() => _isLoading = false);
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      AppSession.enterAccount();
       context.go(AppRoutes.home);
+    } on FirebaseAuthException catch (error) {
+      _showMessage(authErrorMessage(error));
+    } catch (_) {
+      _showMessage('No se pudo iniciar sesión.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _loginWithGmail() async {
-    setState(() => _isGmailLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (mounted) {
-      setState(() => _isGmailLoading = false);
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
+      if (!mounted) return;
+      AppSession.enterAccount();
       context.go(AppRoutes.home);
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'web-context-canceled' || error.code == 'canceled') {
+        return;
+      }
+      _showMessage(authErrorMessage(error));
+    } catch (_) {
+      _showMessage('No se pudo entrar con Google.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _showMessage('Escribe tu correo para enviarte el enlace.');
+      return;
+    }
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      _showMessage('Te enviamos un enlace para restablecer la contraseña.');
+    } on FirebaseAuthException catch (error) {
+      _showMessage(authErrorMessage(error));
+    }
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -107,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () {},
+                      onPressed: _resetPassword,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         minimumSize: Size.zero,
@@ -125,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: (_isLoading || _isGmailLoading) ? null : _login,
+                      onPressed: _isLoading ? null : _login,
                       style: ElevatedButton.styleFrom(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
@@ -153,8 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(
                     height: 54,
                     child: OutlinedButton(
-                      onPressed:
-                          (_isLoading || _isGmailLoading) ? null : _loginWithGmail,
+                      onPressed: _isLoading ? null : _loginWithGmail,
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Color(0xFFE0E0E0)),
                         backgroundColor: Colors.white,
@@ -162,29 +211,33 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(28),
                         ),
                       ),
-                      child: _isGmailLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const GoogleGLogo(size: 22),
-                                const SizedBox(width: 12),
-                                Text(
-                                  AppStrings.loginWithGmail,
-                                  style: AppTextStyles.labelLarge.copyWith(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const GoogleGLogo(size: 22),
+                          const SizedBox(width: 12),
+                          Text(
+                            AppStrings.loginWithGmail,
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w600,
                             ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            AppSession.enterAsGuest();
+                            context.go(AppRoutes.home);
+                          },
+                    child: const Text(AppStrings.continueAsGuest),
+                  ),
+                  const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:book_n_go/core/router/app_router.dart';
+import 'package:book_n_go/core/session/app_session.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/animated_brand_logo.dart';
@@ -39,12 +41,25 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _entranceController.forward();
-    _navigateToLogin();
+    _openNext();
   }
 
-  Future<void> _navigateToLogin() async {
-    await Future<void>.delayed(const Duration(milliseconds: 3600));
-    if (mounted) context.go(AppRoutes.login);
+  Future<void> _openNext() async {
+    final wait = Future<void>.delayed(const Duration(milliseconds: 3600));
+    User? user;
+    try {
+      user = await FirebaseAuth.instance.authStateChanges().first;
+    } catch (_) {
+      user = null;
+    }
+    await wait;
+    if (!mounted) return;
+    if (user != null) {
+      AppSession.enterAccount();
+      context.go(AppRoutes.home);
+    } else {
+      context.go(AppRoutes.login);
+    }
   }
 
   @override

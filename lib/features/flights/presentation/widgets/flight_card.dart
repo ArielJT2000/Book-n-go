@@ -73,7 +73,7 @@ class FlightCard extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.flight,
                           color: AppColors.textHint,
                           size: 16,

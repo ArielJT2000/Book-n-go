@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
+import 'package:book_n_go/core/theme/appearance_controller.dart';
 
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get current {
+    final dark = AppearanceController.instance.isDark;
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
+      brightness: dark ? Brightness.dark : Brightness.light,
       primary: AppColors.primary,
+      onPrimary: Colors.white,
       secondary: AppColors.secondary,
       surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
       error: AppColors.error,
     );
 
@@ -29,7 +34,7 @@ abstract final class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.surfaceVariant),
+          side: BorderSide(color: AppColors.surfaceVariant),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -88,7 +93,7 @@ abstract final class AppTheme {
           );
         }),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textHint,
@@ -103,7 +108,7 @@ abstract final class AppTheme {
         color: AppColors.primary,
       ),
       iconTheme: const IconThemeData(color: AppColors.primary),
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.surfaceVariant,
         thickness: 1,
       ),

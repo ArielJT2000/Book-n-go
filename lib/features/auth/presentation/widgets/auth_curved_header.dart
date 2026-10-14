@@ -50,7 +50,8 @@ class AuthCurvedHeader extends StatelessWidget {
                             children: [
                               if (showBack)
                                 IconButton(
-                                  onPressed: () => Navigator.of(context).maybePop(),
+                                  onPressed: () =>
+                                      Navigator.of(context).maybePop(),
                                   icon: const Icon(
                                     Icons.arrow_back_ios_new_rounded,
                                     color: Colors.white,
@@ -127,7 +128,11 @@ class _AuthPatternPainter extends CustomPainter {
     for (var i = 0; i < 6; i++) {
       final y = 24.0 + i * 36;
       canvas.drawCircle(Offset(28, y), 10 + (i % 3) * 4, paint);
-      canvas.drawCircle(Offset(size.width - 36, y + 12), 8 + (i % 2) * 5, paint);
+      canvas.drawCircle(
+        Offset(size.width - 36, y + 12),
+        8 + (i % 2) * 5,
+        paint,
+      );
     }
 
     final fill = Paint()..color = Colors.white.withValues(alpha: 0.04);
@@ -165,7 +170,7 @@ class AuthLabeledField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -186,15 +191,18 @@ class AuthLabeledField extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(28),
-              borderSide: const BorderSide(color: AppColors.surfaceVariant),
+              borderSide: BorderSide(color: AppColors.surfaceVariant),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(28),
-              borderSide: const BorderSide(color: Color(0xFFE5E0F0)),
+              borderSide: BorderSide(color: AppColors.surfaceVariant),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(28),
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
             ),
             suffixIcon: suffix,
           ),

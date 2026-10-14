@@ -3,70 +3,70 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 
 abstract final class AppTextStyles {
-  static final _base = GoogleFonts.poppins(
+  static TextStyle get _base => GoogleFonts.poppins(
     color: AppColors.textPrimary,
   );
 
-  static final displayLarge = _base.copyWith(
+  static TextStyle get displayLarge => _base.copyWith(
     fontSize: 32,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.5,
-    color: AppColors.primary,
+    color: AppColors.heading,
   );
 
-  static final displayMedium = _base.copyWith(
+  static TextStyle get displayMedium => _base.copyWith(
     fontSize: 26,
     fontWeight: FontWeight.w700,
-    color: AppColors.primary,
+    color: AppColors.heading,
   );
 
-  static final headlineLarge = _base.copyWith(
+  static TextStyle get headlineLarge => _base.copyWith(
     fontSize: 22,
     fontWeight: FontWeight.w600,
-    color: AppColors.primary,
+    color: AppColors.heading,
   );
 
-  static final headlineMedium = _base.copyWith(
+  static TextStyle get headlineMedium => _base.copyWith(
     fontSize: 18,
     fontWeight: FontWeight.w600,
-    color: AppColors.primary,
+    color: AppColors.heading,
   );
 
-  static final titleLarge = _base.copyWith(
+  static TextStyle get titleLarge => _base.copyWith(
     fontSize: 16,
     fontWeight: FontWeight.w600,
   );
 
-  static final titleMedium = _base.copyWith(
+  static TextStyle get titleMedium => _base.copyWith(
     fontSize: 14,
     fontWeight: FontWeight.w600,
   );
 
-  static final bodyLarge = _base.copyWith(
+  static TextStyle get bodyLarge => _base.copyWith(
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
-  static final bodyMedium = _base.copyWith(
+  static TextStyle get bodyMedium => _base.copyWith(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
-  static final bodySmall = _base.copyWith(
+  static TextStyle get bodySmall => _base.copyWith(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textHint,
   );
 
-  static final labelLarge = _base.copyWith(
+  static TextStyle get labelLarge => _base.copyWith(
     fontSize: 14,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.5,
   );
 
-  static final labelSmall = _base.copyWith(
+  static TextStyle get labelSmall => _base.copyWith(
     fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.textHint,

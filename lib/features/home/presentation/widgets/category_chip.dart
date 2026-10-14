@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:book_n_go/core/theme/appearance_controller.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 
@@ -21,6 +22,9 @@ class CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chipColor = color ?? AppColors.primary;
+    final selectedInk = AppearanceController.instance.isDark
+        ? AppColors.heading
+        : chipColor;
 
     return GestureDetector(
       onTap: onTap,
@@ -43,13 +47,13 @@ class CategoryChip extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? chipColor : AppColors.textSecondary,
+              color: isSelected ? selectedInk : AppColors.textSecondary,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: AppTextStyles.titleMedium.copyWith(
-                color: isSelected ? chipColor : AppColors.textPrimary,
+                color: isSelected ? selectedInk : AppColors.textPrimary,
               ),
             ),
           ],

@@ -41,6 +41,30 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>mailto</string>
+		<string>whatsapp</string>
+	</array>
+	<key>GIDClientID</key>
+	<string>708841104412-23cl9hrnp8ptq8mv1v72bll5b88tsjvp.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.708841104412-23cl9hrnp8ptq8mv1v72bll5b88tsjvp</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Book N Go usa tus fotos para el perfil y el collage del viaje.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Book N Go guarda el collage en tu carrete.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Book N Go usa la cámara para tu foto de perfil.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:book_n_go/core/theme/appearance_controller.dart';
 
 abstract final class AppColors {
   // Colores principales de marca (manual de identidad).
@@ -7,14 +8,25 @@ abstract final class AppColors {
   static const secondary = Color(0xFF771CFF);
   static const accent = secondary;
   static const lavender = Color(0xFFE0D7FF);
+  static const mint = Color(0xFF2FE0C0);
 
-  static const background = Color(0xFFF8F6FE);
-  static const surface = Colors.white;
-  static const surfaceVariant = Color(0xFFEFEAFB);
+  static bool get _dark => AppearanceController.instance.isDark;
 
-  static const textPrimary = Color(0xFF231640);
-  static const textSecondary = Color(0xFF5E5578);
-  static const textHint = Color(0xFF9C93B5);
+  static Color get background =>
+      _dark ? const Color(0xFF12081F) : const Color(0xFFF8F6FE);
+  static Color get surface =>
+      _dark ? const Color(0xFF1C1030) : const Color(0xFFFFFFFF);
+  static Color get surfaceVariant =>
+      _dark ? const Color(0xFF2A1B45) : const Color(0xFFEFEAFB);
+
+  static Color get textPrimary =>
+      _dark ? const Color(0xFFF4F0FF) : const Color(0xFF231640);
+  static Color get textSecondary =>
+      _dark ? const Color(0xFFC8BEDD) : const Color(0xFF5E5578);
+  static Color get textHint =>
+      _dark ? const Color(0xFF9B90B4) : const Color(0xFF9C93B5);
+  static Color get heading =>
+      _dark ? const Color(0xFFD4C2FF) : primary;
 
   static const success = Color(0xFF2E7D32);
   static const warning = Color(0xFFE65100);

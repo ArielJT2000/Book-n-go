@@ -29,12 +29,18 @@ class DocumentsScreen extends StatelessWidget {
               children: [
                 if (trip != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       trip.title,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    'PDFs livianos de Book N Go, guardados en el teléfono. Se abren sin internet.',
+                  ),
+                ),
                 ...documents.map(
                   (doc) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),

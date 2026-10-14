@@ -24,33 +24,41 @@ class TravelDocument {
   final String assetPath;
 }
 
+enum NoticeCategory { flight, package, document }
+
 class FlightNotification {
   const FlightNotification({
     required this.id,
-    required this.flightId,
     required this.title,
     required this.message,
     required this.createdAt,
     required this.isRead,
+    required this.category,
+    this.flightId,
+    this.packageId,
     this.type = 'delay',
   });
 
   final String id;
-  final String flightId;
+  final String? flightId;
+  final String? packageId;
   final String title;
   final String message;
   final DateTime createdAt;
   final bool isRead;
+  final NoticeCategory category;
   final String type;
 }
 
 abstract final class MockData {
   static final categories = [
+    'Honduras',
     'Safari',
     'Conciertos',
     'Playa',
     'Aventura',
     'Cultura',
+    'Cruceros',
   ];
 
   static final packages = <TravelPackage>[
@@ -132,10 +140,190 @@ abstract final class MockData {
       rating: 4.6,
       highlights: ['Coliseo', 'Vaticano', 'Guía local'],
     ),
+    const TravelPackage(
+      id: 'pkg-8',
+      title: 'Crucero por el Caribe',
+      category: 'Cruceros',
+      destination: 'Roatán, Honduras',
+      imageUrl: 'https://images.unsplash.com/photo-1548574505-5e239809ee19?w=800',
+      price: 1290,
+      durationDays: 7,
+      rating: 4.7,
+      description: 'Salida al Caribe occidental con escalas en islas y todo incluido a bordo.',
+      highlights: ['Todo incluido', 'Salida desde el Caribe', 'Camarote con balcón'],
+    ),
+    const TravelPackage(
+      id: 'pkg-9',
+      title: 'Crucero por Alaska',
+      category: 'Cruceros',
+      destination: 'Alaska',
+      imageUrl: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800',
+      price: 1890,
+      durationDays: 8,
+      rating: 4.8,
+      description: 'Glaciares y fiordos en un itinerario de ocho días.',
+      highlights: ['Glaciares', 'Guía a bordo', 'Excursiones en puerto'],
+    ),
+    const TravelPackage(
+      id: 'pkg-10',
+      title: 'Crucero por el Mediterráneo',
+      category: 'Cruceros',
+      destination: 'Barcelona',
+      imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800',
+      price: 2450,
+      durationDays: 10,
+      rating: 4.9,
+      description: 'Diez días por puertos del Mediterráneo, con seguimiento del asesor.',
+      highlights: ['10 días', 'Varios puertos', 'Pensión completa'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-1',
+      title: 'Roatán, West Bay',
+      category: 'Honduras',
+      destination: 'Roatán, Islas de la Bahía',
+      imageUrl: 'assets/images/tour_west_bay.jpg',
+      price: 860,
+      durationDays: 4,
+      rating: 4.9,
+      description: 'Playa, snorkel y arrecife en West Bay, con hotel y traslados en la isla.',
+      highlights: ['West Bay', 'Snorkel', 'Traslados en la isla'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-2',
+      title: 'La Ceiba y Pico Bonito',
+      category: 'Honduras',
+      destination: 'La Ceiba, Atlántida',
+      imageUrl: 'assets/images/tour_pico_bonito.jpg',
+      price: 720,
+      durationDays: 4,
+      rating: 4.8,
+      description: 'Selva de Pico Bonito, río Cangrejal y una salida a la costa desde La Ceiba.',
+      highlights: ['Pico Bonito', 'Río Cangrejal', 'Guía local'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-3',
+      title: 'Tela y Punta Sal',
+      category: 'Honduras',
+      destination: 'Tela, Atlántida',
+      imageUrl: 'assets/images/tour_tela.jpg',
+      price: 640,
+      durationDays: 3,
+      rating: 4.7,
+      description: 'Bahía de Tela, parque Punta Sal y el jardín de Lancetilla.',
+      highlights: ['Punta Sal', 'Lancetilla', 'Playa'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-4',
+      title: 'Cayos Cochinos',
+      category: 'Honduras',
+      destination: 'La Ceiba, Atlántida',
+      imageUrl: 'assets/images/tour_cayos.jpg',
+      price: 910,
+      durationDays: 3,
+      rating: 4.9,
+      description: 'Salida en lancha desde La Ceiba a los Cayos Cochinos, con snorkel.',
+      highlights: ['Lancha', 'Snorkel', 'Día en los cayos'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-5',
+      title: 'Buceo en Utila',
+      category: 'Honduras',
+      destination: 'Utila, Islas de la Bahía',
+      imageUrl: 'assets/images/tour_utila.jpg',
+      price: 990,
+      durationDays: 5,
+      rating: 4.8,
+      description: 'Cinco días de buceo en Utila, con hospedaje cerca del muelle.',
+      highlights: ['Buceo', 'Equipo', 'Hospedaje'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-6',
+      title: 'Copán Ruinas',
+      category: 'Honduras',
+      destination: 'Copán Ruinas',
+      imageUrl: 'assets/images/tour_copan.jpg',
+      price: 580,
+      durationDays: 3,
+      rating: 4.8,
+      description: 'Sitio arqueológico de Copán, pueblo y guía en español.',
+      highlights: ['Ruinas', 'Guía', 'Pueblo'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-7',
+      title: 'Snorkel en West Bay',
+      category: 'Honduras',
+      destination: 'Roatán, Islas de la Bahía',
+      imageUrl: 'assets/images/tour_snorkel.jpg',
+      price: 95,
+      durationDays: 1,
+      rating: 4.8,
+      description: 'Servicio de un día: equipo, guía y tiempo en el arrecife de West Bay.',
+      highlights: ['Medio día', 'Equipo', 'Guía'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-8',
+      title: 'Tour a Punta Sal',
+      category: 'Honduras',
+      destination: 'Tela, Atlántida',
+      imageUrl: 'assets/images/tour_punta_sal.jpg',
+      price: 110,
+      durationDays: 1,
+      rating: 4.7,
+      description: 'Servicio de un día desde Tela: lancha, playa y almuerzo en Punta Sal.',
+      highlights: ['Lancha', 'Almuerzo', 'Un día'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-9',
+      title: 'Rafting en el Cangrejal',
+      category: 'Honduras',
+      destination: 'La Ceiba, Atlántida',
+      imageUrl: 'assets/images/tour_pico_bonito.jpg',
+      price: 85,
+      durationDays: 1,
+      rating: 4.6,
+      description: 'Servicio de rafting en el río Cangrejal, con transporte desde La Ceiba.',
+      highlights: ['Rafting', 'Transporte', 'Un día'],
+    ),
+    const TravelPackage(
+      id: 'pkg-hn-10',
+      title: 'Traslado en Roatán',
+      category: 'Honduras',
+      destination: 'Roatán, Islas de la Bahía',
+      imageUrl: 'assets/images/tour_airport.jpg',
+      price: 45,
+      durationDays: 1,
+      rating: 4.5,
+      description: 'Servicio de traslado entre el aeropuerto de Roatán y tu hotel en la isla.',
+      highlights: ['Aeropuerto', 'Hotel', 'Ida o vuelta'],
+    ),
   ];
 
-  static List<TravelPackage> packagesForCategory(String category) {
-    return packages.where((p) => p.category == category).toList();
+  static List<TravelPackage> sortedByPrice(
+    Iterable<TravelPackage> source, {
+    bool ascending = true,
+  }) {
+    final list = source.toList()
+      ..sort(
+        (a, b) => ascending ? a.price.compareTo(b.price) : b.price.compareTo(a.price),
+      );
+    return list;
+  }
+
+  static List<TravelPackage> packagesForCategory(
+    String category, {
+    bool ascending = true,
+  }) {
+    return sortedByPrice(
+      packages.where((p) => p.category == category),
+      ascending: ascending,
+    );
+  }
+
+  static TravelPackage? packageById(String id) {
+    for (final package in packages) {
+      if (package.id == id) return package;
+    }
+    return null;
   }
 
   static final flights = <Flight>[
@@ -331,6 +519,7 @@ abstract final class MockData {
       message: 'El vuelo VY 3102 se ha retrasado 45 minutos. Nueva salida: 20:00.',
       createdAt: DateTime(2026, 7, 18, 16, 30),
       isRead: false,
+      category: NoticeCategory.flight,
       type: 'delay',
     ),
     FlightNotification(
@@ -340,7 +529,34 @@ abstract final class MockData {
       message: 'La puerta de embarque ha cambiado a D12.',
       createdAt: DateTime(2026, 7, 18, 17, 0),
       isRead: true,
+      category: NoticeCategory.flight,
       type: 'gate_change',
     ),
+    FlightNotification(
+      id: 'notif-3',
+      packageId: 'pkg-8',
+      title: 'Nuevo crucero',
+      message: 'Caribe desde \$1,290. Escríbele al asesor para apartarlo.',
+      createdAt: DateTime(2026, 10, 8, 9, 0),
+      isRead: false,
+      category: NoticeCategory.package,
+      type: 'package',
+    ),
+    FlightNotification(
+      id: 'notif-4',
+      title: 'Boucher listo',
+      message: 'Tu confirmación de Book N Go ya está guardada en el teléfono.',
+      createdAt: DateTime(2026, 10, 1, 11, 0),
+      isRead: true,
+      category: NoticeCategory.document,
+      type: 'document',
+    ),
   ];
+
+  static List<FlightNotification> visibleNotifications({required bool isGuest}) {
+    if (!isGuest) return notifications;
+    return notifications
+        .where((notice) => notice.category == NoticeCategory.package)
+        .toList();
+  }
 }

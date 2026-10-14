@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:book_n_go/core/constants/app_strings.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
+import 'package:book_n_go/features/catalog/presentation/widgets/package_photo.dart';
 import 'package:book_n_go/shared/models/travel_package.dart';
 
 class PackageCard extends StatelessWidget {
@@ -25,16 +26,9 @@ class PackageCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                Image.network(
-                  package.imageUrl,
+                PackagePhoto(
+                  source: package.imageUrl,
                   height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    height: 160,
-                    color: AppColors.surfaceVariant,
-                    child: const Icon(Icons.image_outlined, size: 48),
-                  ),
                 ),
                 Positioned(
                   top: 12,
@@ -74,7 +68,7 @@ class PackageCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on_outlined,
                         size: 14,
                         color: AppColors.textHint,
