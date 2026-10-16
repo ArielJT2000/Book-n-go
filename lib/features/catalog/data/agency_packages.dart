@@ -1,0 +1,113 @@
+import 'package:book_n_go/shared/models/travel_package.dart';
+
+/// Catálogo que pasó la agencia. Las fechas que no vienen en la pieza las cierra el asesor.
+abstract final class AgencyPackages {
+  static const flightStay = <String>[
+    'Boletos aéreos',
+    'Carry-on',
+    'Impuestos',
+    'Alojamiento con desayuno',
+  ];
+
+  static const yellowFever = 'Requiere vacuna de la fiebre amarilla';
+
+  static const all = <TravelPackage>[
+    TravelPackage(
+      id: 'roatan-fin-de-ano',
+      title: 'Fin de año en Roatán',
+      category: 'Honduras',
+      destination: 'Roatán, Honduras',
+      imageUrl: 'assets/images/packages/roatan-fin-de-ano.jpg',
+      price: 599,
+      currency: PackageCurrency.usd,
+      dateLabel: '30 dic – 2 ene',
+      description:
+          'Henry Morgan Beach Resort. Fin de año en Roatán, con traslado en ferry y todo incluido.',
+      highlights: ['Traslado en ferry', 'Todo incluido'],
+    ),
+    TravelPackage(
+      id: 'panama-ano-nuevo',
+      title: 'Año nuevo en Panamá',
+      category: 'Ciudad',
+      destination: 'Panamá',
+      imageUrl: 'assets/images/packages/panama-ano-nuevo.jpg',
+      price: 16900,
+      currency: PackageCurrency.hnl,
+      description: 'Cambia de escenario para recibir el año nuevo en Panamá.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+    TravelPackage(
+      id: 'medellin-ano-nuevo',
+      title: 'Año nuevo en Medellín',
+      category: 'Ciudad',
+      destination: 'Medellín, Colombia',
+      imageUrl: 'assets/images/packages/medellin-ano-nuevo.jpg',
+      price: 18900,
+      currency: PackageCurrency.hnl,
+      description: 'Año nuevo con el encanto de Medellín.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+    TravelPackage(
+      id: 'aruba-medellin',
+      title: 'Aruba y Medellín',
+      category: 'Combinados',
+      destination: 'Aruba y Medellín',
+      imageUrl: 'assets/images/packages/aruba-medellin.png',
+      price: 31500,
+      currency: PackageCurrency.hnl,
+      description: 'Explora Aruba y enamórate de Medellín.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+    TravelPackage(
+      id: 'puerto-rico',
+      title: 'Isla del encanto',
+      category: 'Playa',
+      destination: 'Puerto Rico',
+      imageUrl: 'assets/images/packages/puerto-rico.png',
+      price: 26900,
+      currency: PackageCurrency.hnl,
+      description: 'Vive y disfruta de la Isla del Encanto.',
+      highlights: flightStay,
+      note: 'Visado americano vigente. $yellowFever.',
+    ),
+    TravelPackage(
+      id: 'curazao-aruba',
+      title: 'Dos joyas del Caribe',
+      category: 'Playa',
+      destination: 'Curazao y Aruba',
+      imageUrl: 'assets/images/packages/curazao-aruba.png',
+      price: 33500,
+      currency: PackageCurrency.hnl,
+      description: 'Descubre dos joyas del Caribe: Curazao y Aruba.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+    TravelPackage(
+      id: 'panama-costa-rica',
+      title: 'Aventura y naturaleza',
+      category: 'Combinados',
+      destination: 'Panamá y Costa Rica',
+      imageUrl: 'assets/images/packages/panama-costa-rica.png',
+      price: 15900,
+      currency: PackageCurrency.hnl,
+      description: 'Una escapada entre aventura y naturaleza.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+    TravelPackage(
+      id: 'panama-bogota',
+      title: 'Doble de experiencias',
+      category: 'Combinados',
+      destination: 'Panamá y Bogotá',
+      imageUrl: 'assets/images/packages/panama-bogota.png',
+      price: 12900,
+      currency: PackageCurrency.hnl,
+      description: 'Doble de experiencias entre Panamá y Bogotá.',
+      highlights: flightStay,
+      note: yellowFever,
+    ),
+  ];
+}

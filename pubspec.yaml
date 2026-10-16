@@ -84,6 +84,7 @@ flutter:
     - assets/images/Map_icon.png
     - assets/images/Flecha.png
     - assets/images/
+    - assets/images/packages/
     - assets/documents/
 
   # An image asset can refer to one or more resolution-specific "variants", see

@@ -8,11 +8,13 @@ class PackagePhoto extends StatelessWidget {
     required this.source,
     required this.height,
     this.width = double.infinity,
+    this.alignment = Alignment.topCenter,
   });
 
   final String source;
   final double height;
   final double width;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class PackagePhoto extends StatelessWidget {
         height: height,
         width: width,
         fit: BoxFit.cover,
+        alignment: alignment,
         errorBuilder: (_, __, ___) => fallback,
       );
     }
@@ -38,6 +41,7 @@ class PackagePhoto extends StatelessWidget {
       height: height,
       width: width,
       fit: BoxFit.cover,
+      alignment: alignment,
       errorBuilder: (_, __, ___) => fallback,
     );
   }

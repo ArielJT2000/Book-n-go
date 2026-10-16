@@ -2,6 +2,9 @@ import 'package:book_n_go/shared/models/trip_event.dart';
 
 enum TripStatus { upcoming, active, completed }
 
+/// Viaje armado por la agencia, o uno que llega de la plataforma que ya usan los agentes.
+enum TripOrigin { own, supplied }
+
 class Trip {
   const Trip({
     required this.id,
@@ -13,6 +16,8 @@ class Trip {
     required this.status,
     required this.events,
     this.description,
+    this.includesFlight = false,
+    this.origin = TripOrigin.own,
   });
 
   final String id;
@@ -24,6 +29,12 @@ class Trip {
   final TripStatus status;
   final List<TripEvent> events;
   final String? description;
+  final bool includesFlight;
+  final TripOrigin origin;
+
+  /// Un crucero o un hotel no entran al control de vuelos.
+  bool get hasFlight =>
+      includesFlight || events.any((event) => event.type == TripEventType.flight);
 
   int get durationDays => endDate.difference(startDate).inDays + 1;
 

@@ -21,34 +21,19 @@ abstract final class CatalogCategories {
       color: AppColors.primary,
     ),
     CatalogCategory(
-      name: 'Safari',
-      icon: Icons.pets_rounded,
-      color: AppColors.secondary,
-    ),
-    CatalogCategory(
-      name: 'Conciertos',
-      icon: Icons.music_note_rounded,
-      color: AppColors.secondary,
-    ),
-    CatalogCategory(
       name: 'Playa',
       icon: Icons.beach_access_rounded,
       color: AppColors.primaryDark,
     ),
     CatalogCategory(
-      name: 'Aventura',
-      icon: Icons.terrain_rounded,
+      name: 'Ciudad',
+      icon: Icons.location_city_rounded,
+      color: AppColors.secondary,
+    ),
+    CatalogCategory(
+      name: 'Combinados',
+      icon: Icons.connecting_airports_rounded,
       color: Color(0xFF6B3DFF),
-    ),
-    CatalogCategory(
-      name: 'Cultura',
-      icon: Icons.museum_rounded,
-      color: Color(0xFF9B5CFF),
-    ),
-    CatalogCategory(
-      name: 'Cruceros',
-      icon: Icons.directions_boat_rounded,
-      color: Color(0xFF3949AB),
     ),
   ];
 

@@ -29,11 +29,21 @@ class _CategoryPackagesScreenState extends State<CategoryPackagesScreen> {
     _category = widget.category;
   }
 
+  List<TravelPackage> get _source {
+    if (_category == null) return MockData.packages;
+    return MockData.packages.where((pkg) => pkg.category == _category).toList();
+  }
+
+  bool get _canSortByPrice {
+    final packages = _source;
+    if (packages.length < 2) return false;
+    final currency = packages.first.currency;
+    return packages.every((package) => package.currency == currency);
+  }
+
   List<TravelPackage> get _packages {
-    final source = _category == null
-        ? MockData.packages
-        : MockData.packages.where((pkg) => pkg.category == _category);
-    return MockData.sortedByPrice(source, ascending: _ascending);
+    if (!_canSortByPrice) return _source;
+    return MockData.sortedByPrice(_source, ascending: _ascending);
   }
 
   @override
@@ -75,20 +85,21 @@ class _CategoryPackagesScreenState extends State<CategoryPackagesScreen> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => setState(() => _ascending = !_ascending),
-                icon: Icon(
-                  _ascending ? Icons.arrow_upward : Icons.arrow_downward,
-                  size: 18,
+          if (_canSortByPrice)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _ascending = !_ascending),
+                  icon: Icon(
+                    _ascending ? Icons.arrow_upward : Icons.arrow_downward,
+                    size: 18,
+                  ),
+                  label: Text(_ascending ? 'Menor precio' : 'Mayor precio'),
                 ),
-                label: Text(_ascending ? 'Menor precio' : 'Mayor precio'),
               ),
             ),
-          ),
           Expanded(
             child: packages.isEmpty
                 ? Center(

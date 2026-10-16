@@ -28,35 +28,36 @@ class PackageCard extends StatelessWidget {
               children: [
                 PackagePhoto(
                   source: package.imageUrl,
-                  height: 160,
+                  height: 280,
                 ),
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.star, size: 14, color: Colors.amber),
-                        const SizedBox(width: 4),
-                        Text(
-                          package.rating.toStringAsFixed(1),
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: Colors.white,
+                if (package.rating != null)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star, size: 14, color: Colors.amber),
+                          const SizedBox(width: 4),
+                          Text(
+                            package.rating!.toStringAsFixed(1),
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             Padding(
@@ -82,15 +83,19 @@ class PackageCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${AppStrings.from} ${AppStrings.currencySymbol}${package.price.toStringAsFixed(0)}',
+                        '${AppStrings.from} ${package.priceLabel}',
                         style: AppTextStyles.titleLarge.copyWith(
                           color: AppColors.secondary,
                         ),
                       ),
-                      Text(
-                        '${package.durationDays} ${AppStrings.days}',
-                        style: AppTextStyles.bodySmall,
-                      ),
+                      if (package.scheduleLabel != null)
+                        Flexible(
+                          child: Text(
+                            package.scheduleLabel!,
+                            style: AppTextStyles.bodySmall,
+                            textAlign: TextAlign.end,
+                          ),
+                        ),
                     ],
                   ),
                   if (package.highlights.isNotEmpty) ...[

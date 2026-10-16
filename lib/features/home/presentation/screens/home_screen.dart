@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:book_n_go/core/constants/agency_info.dart';
@@ -8,11 +11,13 @@ import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/utils/external_links.dart';
 import 'package:book_n_go/features/catalog/catalog_categories.dart';
+import 'package:book_n_go/features/catalog/presentation/widgets/package_photo.dart';
 import 'package:book_n_go/features/home/presentation/widgets/category_chip.dart';
 import 'package:book_n_go/features/home/data/proposal_store.dart';
 import 'package:book_n_go/features/home/presentation/widgets/design_trip_panel.dart';
 import 'package:book_n_go/features/home/presentation/widgets/web_sections.dart';
 import 'package:book_n_go/features/notifications/presentation/widgets/flight_alert_banner.dart';
+import 'package:book_n_go/features/trips/data/trip_store.dart';
 import 'package:book_n_go/shared/data/mock/mock_trips.dart';
 import 'package:book_n_go/shared/models/travel_package.dart';
 import 'package:book_n_go/shared/models/trip.dart';
@@ -29,9 +34,23 @@ class _HomeScreenState extends State<HomeScreen> {
   final _categoriesKey = GlobalKey();
   final _topPull = ValueNotifier<double>(0);
   bool _designOpen = false;
+  StreamSubscription<List<Trip>>? _tripsSub;
+  List<Trip> _trips = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (AppSession.isGuest || uid == null) return;
+    _tripsSub = TripStore.watch(uid).listen((trips) {
+      if (!mounted) return;
+      setState(() => _trips = trips);
+    });
+  }
 
   @override
   void dispose() {
+    _tripsSub?.cancel();
     _topPull.dispose();
     super.dispose();
   }
@@ -58,16 +77,17 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isGuest = AppSession.isGuest;
-    final upcomingTrip = isGuest
-        ? null
-        : MockData.trips
-              .where((t) => t.status == TripStatus.upcoming)
-              .firstOrNull;
+    final upcomingTrip = _trips
+        .where((trip) => trip.status != TripStatus.completed)
+        .fold<Trip?>(null, (closest, trip) {
+          if (closest == null || trip.startDate.isBefore(closest.startDate)) {
+            return trip;
+          }
+          return closest;
+        });
     final notices = MockData.visibleNotifications(isGuest: isGuest);
     final unreadAlerts = notices.where((n) => !n.isRead).length;
-    final featured = MockData.sortedByPrice(
-      MockData.packages.where((pkg) => pkg.category != 'Honduras'),
-    ).take(4).toList();
+    final featured = MockData.packages.take(3).toList();
 
     return PopScope(
       canPop: !_designOpen,
@@ -289,15 +309,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                'De menor a mayor precio',
-                style: AppTextStyles.bodySmall,
-              ),
-            ),
-          ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             sliver: SliverList.separated(
@@ -306,10 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index) {
                 final pkg = featured[index];
                 return _FeaturedPackageTile(
-                  title: pkg.title,
-                  destination: pkg.destination,
-                  price: pkg.price,
-                  imageUrl: pkg.imageUrl,
+                  package: pkg,
                   onTap: () => context.push('/packages/${pkg.id}'),
                 );
               },
@@ -451,17 +459,11 @@ class _UpcomingTripCard extends StatelessWidget {
 
 class _FeaturedPackageTile extends StatelessWidget {
   const _FeaturedPackageTile({
-    required this.title,
-    required this.destination,
-    required this.price,
-    required this.imageUrl,
+    required this.package,
     required this.onTap,
   });
 
-  final String title;
-  final String destination;
-  final double price;
-  final String imageUrl;
+  final TravelPackage package;
   final VoidCallback onTap;
 
   @override
@@ -472,17 +474,10 @@ class _FeaturedPackageTile extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Image.network(
-              imageUrl,
+            PackagePhoto(
+              source: package.imageUrl,
               width: 100,
               height: 80,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                width: 100,
-                height: 80,
-                color: AppColors.surfaceVariant,
-                child: const Icon(Icons.image_outlined),
-              ),
             ),
             Expanded(
               child: Padding(
@@ -490,11 +485,11 @@ class _FeaturedPackageTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTextStyles.titleMedium),
-                    Text(destination, style: AppTextStyles.bodySmall),
+                    Text(package.title, style: AppTextStyles.titleMedium),
+                    Text(package.destination, style: AppTextStyles.bodySmall),
                     const SizedBox(height: 4),
                     Text(
-                      '${AppStrings.from} ${AppStrings.currencySymbol}${price.toStringAsFixed(0)}',
+                      '${AppStrings.from} ${package.priceLabel}',
                       style: AppTextStyles.titleMedium.copyWith(
                         color: AppColors.secondary,
                       ),

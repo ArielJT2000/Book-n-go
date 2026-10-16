@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +9,7 @@ import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/app_scaffold.dart';
 import 'package:book_n_go/core/widgets/empty_state.dart';
-import 'package:book_n_go/shared/data/mock/mock_trips.dart';
+import 'package:book_n_go/features/trips/data/trip_store.dart';
 import 'package:book_n_go/shared/models/trip.dart';
 
 class MyTripsScreen extends StatelessWidget {
@@ -30,96 +31,118 @@ class MyTripsScreen extends StatelessWidget {
       );
     }
 
-    final upcoming = MockData.trips
-        .where((t) => t.status != TripStatus.completed)
-        .toList();
-    final past = MockData.trips
-        .where((t) => t.status == TripStatus.completed)
-        .toList();
-    final dateFormat = DateFormat('d MMM yyyy', 'es');
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      return AppScaffold(
+        title: AppStrings.myTrips,
+        body: EmptyState(
+          icon: Icons.luggage_outlined,
+          title: AppStrings.noTrips,
+          subtitle: AppStrings.noTripsSubtitle,
+          actionLabel: AppStrings.explore,
+          onAction: () => context.go(AppRoutes.home),
+        ),
+      );
+    }
 
-    return AppScaffold(
-      title: AppStrings.myTrips,
-      body: MockData.trips.isEmpty
-          ? EmptyState(
-              icon: Icons.luggage_outlined,
-              title: AppStrings.noTrips,
-              subtitle: AppStrings.noTripsSubtitle,
-              actionLabel: AppStrings.explore,
-              onAction: () => context.go(AppRoutes.home),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                if (upcoming.isNotEmpty) ...[
-                  Text(
-                    AppStrings.upcomingTrips,
-                    style: AppTextStyles.headlineMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  ...upcoming.map(
-                    (trip) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _TripListTile(
-                        trip: trip,
-                        dateFormat: dateFormat,
-                        onTap: () => context.push('/trips/${trip.id}'),
+    return StreamBuilder<List<Trip>>(
+      stream: TripStore.watch(uid),
+      builder: (context, snapshot) {
+        final trips = snapshot.data ?? const <Trip>[];
+        final upcoming = trips
+            .where((trip) => trip.status != TripStatus.completed)
+            .toList();
+        final past = trips
+            .where((trip) => trip.status == TripStatus.completed)
+            .toList();
+        final dateFormat = DateFormat('d MMM yyyy', 'es');
+
+        return AppScaffold(
+          title: AppStrings.myTrips,
+          body: snapshot.connectionState == ConnectionState.waiting
+              ? const Center(child: CircularProgressIndicator())
+              : trips.isEmpty
+              ? EmptyState(
+                  icon: Icons.luggage_outlined,
+                  title: AppStrings.noTrips,
+                  subtitle: AppStrings.noTripsSubtitle,
+                  actionLabel: AppStrings.explore,
+                  onAction: () => context.go(AppRoutes.home),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    if (upcoming.isNotEmpty) ...[
+                      Text(
+                        AppStrings.upcomingTrips,
+                        style: AppTextStyles.headlineMedium,
                       ),
-                    ),
-                  ),
-                ],
-                if (past.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    AppStrings.pastTrips,
-                    style: AppTextStyles.headlineMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  ...past.map(
-                    (trip) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _TripListTile(
-                        trip: trip,
-                        dateFormat: dateFormat,
-                        isPast: true,
-                        onTap: () => context.push('/trips/${trip.id}'),
+                      const SizedBox(height: 12),
+                      ...upcoming.map(
+                        (trip) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _TripListTile(
+                            trip: trip,
+                            dateFormat: dateFormat,
+                            onTap: () => context.push('/trips/${trip.id}'),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 1,
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 0:
-              context.go(AppRoutes.home);
-            case 1:
-              break;
-            case 2:
-              final trip = upcoming.firstOrNull;
-              if (trip != null) context.push('/documents/${trip.id}');
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Explorar',
+                    ],
+                    if (past.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        AppStrings.pastTrips,
+                        style: AppTextStyles.headlineMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      ...past.map(
+                        (trip) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _TripListTile(
+                            trip: trip,
+                            dateFormat: dateFormat,
+                            isPast: true,
+                            onTap: () => context.push('/trips/${trip.id}'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: 1,
+            onDestinationSelected: (index) {
+              switch (index) {
+                case 0:
+                  context.go(AppRoutes.home);
+                case 1:
+                  break;
+                case 2:
+                  final trip = upcoming.firstOrNull;
+                  if (trip != null) context.push('/documents/${trip.id}');
+              }
+            },
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.explore_outlined),
+                selectedIcon: Icon(Icons.explore),
+                label: 'Explorar',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.luggage_outlined),
+                selectedIcon: Icon(Icons.luggage),
+                label: 'Viajes',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.folder_outlined),
+                selectedIcon: Icon(Icons.folder),
+                label: 'Docs',
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.luggage_outlined),
-            selectedIcon: Icon(Icons.luggage),
-            label: 'Viajes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder),
-            label: 'Docs',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

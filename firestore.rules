@@ -41,6 +41,18 @@ service cloud.firestore {
           || request.resource.data.photoUrl is string
         );
       allow delete: if false;
+
+      // El cliente solo lee sus viajes. Los escribe la agencia desde la consola.
+      match /trips/{tripId} {
+        allow read: if owns(userId);
+        allow write: if false;
+      }
+    }
+
+    // El catálogo se puede ver sin cuenta. Solo se carga desde la consola.
+    match /packages/{packageId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     match /{document=**} {

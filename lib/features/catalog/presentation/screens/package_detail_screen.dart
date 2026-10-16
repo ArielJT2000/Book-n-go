@@ -25,9 +25,9 @@ class PackageDetailScreen extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: PackagePhoto(
+                  child:                   PackagePhoto(
                     source: package.imageUrl,
-                    height: 200,
+                    height: 360,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -47,33 +47,44 @@ class PackageDetailScreen extends StatelessWidget {
                         style: AppTextStyles.bodyMedium,
                       ),
                     ),
-                    const Icon(Icons.star, size: 16, color: Colors.amber),
-                    const SizedBox(width: 4),
-                    Text(
-                      package.rating.toStringAsFixed(1),
-                      style: AppTextStyles.titleMedium,
-                    ),
+                    if (package.rating != null) ...[
+                      const Icon(Icons.star, size: 16, color: Colors.amber),
+                      const SizedBox(width: 4),
+                      Text(
+                        package.rating!.toStringAsFixed(1),
+                        style: AppTextStyles.titleMedium,
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Text(
-                      '${AppStrings.from} ${AppStrings.currencySymbol}${package.price.toStringAsFixed(0)}',
+                      '${AppStrings.from} ${package.priceLabel}',
                       style: AppTextStyles.headlineMedium.copyWith(
                         color: AppColors.secondary,
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      '${package.durationDays} ${AppStrings.days}',
-                      style: AppTextStyles.bodyMedium,
-                    ),
+                    if (package.scheduleLabel != null) ...[
+                      const Spacer(),
+                      Flexible(
+                        child: Text(
+                          package.scheduleLabel!,
+                          style: AppTextStyles.bodyMedium,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 if (package.description != null) ...[
                   const SizedBox(height: 16),
                   Text(package.description!, style: AppTextStyles.bodyLarge),
+                ],
+                if (package.note != null) ...[
+                  const SizedBox(height: 16),
+                  Text(package.note!, style: AppTextStyles.bodyMedium),
                 ],
                 if (package.highlights.isNotEmpty) ...[
                   const SizedBox(height: 16),
@@ -113,7 +124,8 @@ class PackageDetailScreen extends StatelessWidget {
                     message:
                         'Hola, quiero información y seguimiento de compra del paquete '
                         '"${package.title}" (${package.destination}), '
-                        'desde ${AppStrings.currencySymbol}${package.price.toStringAsFixed(0)}.',
+                        'desde ${package.priceLabel} por persona. '
+                        'Las fechas las vemos contigo.',
                   ),
                   icon: const Icon(Icons.chat_rounded),
                   label: Text(
