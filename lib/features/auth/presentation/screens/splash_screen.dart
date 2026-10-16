@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:book_n_go/core/router/app_router.dart';
 import 'package:book_n_go/core/session/app_session.dart';
+import 'package:book_n_go/features/documents/data/itinerary_folder.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/animated_brand_logo.dart';
@@ -56,6 +57,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
     if (user != null) {
       AppSession.enterAccount();
+      ItineraryFolder.ensureInBackground();
       context.go(AppRoutes.home);
     } else {
       context.go(AppRoutes.login);

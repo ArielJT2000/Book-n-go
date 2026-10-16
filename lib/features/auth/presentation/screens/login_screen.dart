@@ -6,6 +6,7 @@ import 'package:book_n_go/core/constants/app_assets.dart';
 import 'package:book_n_go/core/constants/app_strings.dart';
 import 'package:book_n_go/core/router/app_router.dart';
 import 'package:book_n_go/core/session/app_session.dart';
+import 'package:book_n_go/features/documents/data/itinerary_folder.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/core/widgets/google_g_logo.dart';
@@ -47,6 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       if (!mounted) return;
       AppSession.enterAccount();
+      ItineraryFolder.ensureInBackground();
       context.go(AppRoutes.home);
     } on FirebaseAuthException catch (error) {
       _showMessage(authErrorMessage(error));
@@ -63,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
       if (!mounted) return;
       AppSession.enterAccount();
+      ItineraryFolder.ensureInBackground();
       context.go(AppRoutes.home);
     } on FirebaseAuthException catch (error) {
       if (error.code == 'web-context-canceled' || error.code == 'canceled') {
@@ -219,7 +222,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Text(
                             AppStrings.loginWithGmail,
                             style: AppTextStyles.labelLarge.copyWith(
-                              color: AppColors.textPrimary,
+                              color: const Color(0xFF1C1030),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

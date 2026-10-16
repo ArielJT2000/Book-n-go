@@ -8,6 +8,7 @@ import 'package:book_n_go/core/session/app_session.dart';
 import 'package:book_n_go/core/theme/app_colors.dart';
 import 'package:book_n_go/core/theme/app_text_styles.dart';
 import 'package:book_n_go/features/auth/presentation/widgets/auth_curved_header.dart';
+import 'package:book_n_go/features/documents/data/itinerary_folder.dart';
 import 'package:book_n_go/features/profile/data/profile_store.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -69,6 +70,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
       if (!mounted) return;
       AppSession.enterAccount();
+      ItineraryFolder.ensureInBackground();
       context.go(AppRoutes.home);
     } on FirebaseAuthException catch (error) {
       _showMessage(authErrorMessage(error));

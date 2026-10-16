@@ -10,7 +10,7 @@ abstract final class AppStrings {
   static const firstName = 'Nombre';
   static const lastName = 'Apellido';
   static const login = 'Iniciar sesión';
-  static const loginWithGmail = 'Registrarse con Gmail';
+  static const loginWithGmail = 'Continuar con Google';
   static const signUp = 'Registrarse';
   static const signIn = 'Iniciar sesión';
   static const noAccount = '¿No tienes cuenta? ';
