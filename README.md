@@ -1,16 +1,42 @@
-# book_n_go
+# Book n Go
 
-A new Flutter project.
+Mobile app for a travel agency. It lets customers browse and buy travel packages and keeps them informed about their trip.
 
-## Getting Started
+**Status: in development.**
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Travel package sales
+- Trip itinerary
+- Alerts for gate changes and flight cancellations
+- [Add what is already working, for example: user accounts, payments, booking history]
+- [Add what is planned]
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Tech stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Layer | Technology |
+| --- | --- |
+| App | Flutter, Dart |
+| Backend and data | [Firebase / AWS - confirm] |
+| Notifications | [Push notifications - confirm service] |
+
+## Getting started
+
+Requirements: Flutter SDK.
+
+```bash
+flutter pub get
+flutter run
+```
+
+API keys, payment credentials and Firebase configuration files are not stored in this repository.
+
+## Roadmap
+
+- [ ] [Next feature]
+- [ ] [Next feature]
+
+## Author
+
+Ariel Trochez
+GitHub: [ArielJT2000](https://github.com/ArielJT2000)
