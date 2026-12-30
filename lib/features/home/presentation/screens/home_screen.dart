@@ -21,6 +21,7 @@ import 'package:book_n_go/features/trips/data/trip_store.dart';
 import 'package:book_n_go/shared/data/mock/mock_trips.dart';
 import 'package:book_n_go/shared/models/travel_package.dart';
 import 'package:book_n_go/shared/models/trip.dart';
+import 'package:book_n_go/shared/models/trip_event.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -126,6 +127,67 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _flightSlivers() {
+    final flights = <({Trip trip, TripEvent event})>[];
+    for (final trip in _trips) {
+      if (trip.status == TripStatus.completed) continue;
+      for (final event in trip.events) {
+        if (event.type == TripEventType.flight) {
+          flights.add((trip: trip, event: event));
+        }
+      }
+    }
+    flights.sort((a, b) => a.event.startTime.compareTo(b.event.startTime));
+
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: Text('Tus vuelos', style: AppTextStyles.headlineMedium),
+        ),
+      ),
+      if (flights.isEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              'Cuando tu viaje incluya un vuelo, aquí verás la salida, la llegada, la terminal y la puerta.',
+              style: AppTextStyles.bodySmall,
+            ),
+          ),
+        )
+      else
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.separated(
+            itemCount: flights.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final item = flights[index];
+              final details = item.event.details ?? const <String, String>{};
+              final number = details['flightNumber'] ?? item.event.title;
+              final from = details['departureAirport'] ?? '';
+              final to = details['arrivalAirport'] ?? '';
+              final route = from.isEmpty || to.isEmpty
+                  ? item.event.subtitle
+                  : '$from → $to';
+              return Card(
+                child: ListTile(
+                  onTap: () => context.push(
+                    '/trips/${item.trip.id}/flights/${item.event.id}',
+                  ),
+                  leading: const Icon(Icons.flight, color: AppColors.primary),
+                  title: Text(number, style: AppTextStyles.titleMedium),
+                  subtitle: Text(route, style: AppTextStyles.bodySmall),
+                  trailing: Icon(Icons.chevron_right, color: AppColors.textHint),
+                ),
+              );
+            },
+          ),
+        ),
+    ];
   }
 
   Widget _homeScaffold(
@@ -245,6 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: _UpcomingTripCard(trip: upcomingTrip),
               ),
             ),
+          if (!isGuest) ..._flightSlivers(),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),

@@ -11,11 +11,13 @@ class TripDaySection extends StatelessWidget {
     required this.day,
     required this.dayNumber,
     required this.events,
+    this.tripId,
   });
 
   final DateTime day;
   final int dayNumber;
   final List<TripEvent> events;
+  final String? tripId;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +53,7 @@ class TripDaySection extends StatelessWidget {
             ],
           ),
         ),
-        ...events.map((event) => _EventTile(event: event)),
+        ...events.map((event) => _EventTile(event: event, tripId: tripId)),
         const SizedBox(height: 16),
       ],
     );
@@ -59,9 +61,10 @@ class TripDaySection extends StatelessWidget {
 }
 
 class _EventTile extends StatelessWidget {
-  const _EventTile({required this.event});
+  const _EventTile({required this.event, this.tripId});
 
   final TripEvent event;
+  final String? tripId;
 
   IconData get _icon {
     switch (event.type) {
@@ -129,9 +132,8 @@ class _EventTile extends StatelessWidget {
               child: Card(
                 margin: EdgeInsets.zero,
                 child: InkWell(
-                  onTap: event.type == TripEventType.flight &&
-                          event.relatedId != null
-                      ? () => context.push('/flights/${event.relatedId}')
+                  onTap: event.type == TripEventType.flight && tripId != null
+                      ? () => context.push('/trips/$tripId/flights/${event.id}')
                       : null,
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(

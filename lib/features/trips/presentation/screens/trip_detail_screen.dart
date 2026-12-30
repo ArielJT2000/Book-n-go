@@ -92,6 +92,7 @@ class _TripDetail extends StatelessWidget {
                     day: trip.days[i],
                     dayNumber: i + 1,
                     events: trip.eventsForDay(trip.days[i]),
+                    tripId: trip.id,
                   ),
               ],
             ),

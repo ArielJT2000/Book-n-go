@@ -72,10 +72,53 @@ List<TripEvent> _events(Object? raw) {
         startTime: start,
         endTime: _date(item['endTime']),
         location: item['location'] is String ? item['location'] as String : null,
+        details: _details(item),
       ),
     );
   }
   return events;
+}
+
+Map<String, String>? _details(Map<dynamic, dynamic> item) {
+  final details = <String, String>{};
+  final raw = item['details'];
+  if (raw is Map) {
+    for (final entry in raw.entries) {
+      if (entry.value == null) continue;
+      details['${entry.key}'] = '${entry.value}';
+    }
+  }
+  const keys = [
+    'flightNumber',
+    'airline',
+    'departureAirport',
+    'arrivalAirport',
+    'departureCity',
+    'arrivalCity',
+    'departureTerminal',
+    'departureGate',
+    'arrivalTerminal',
+    'arrivalGate',
+    'status',
+    'punctuality',
+    'departureScheduled',
+    'departureEstimated',
+    'departureActual',
+    'departureRunway',
+    'arrivalScheduled',
+    'arrivalEstimated',
+    'arrivalActual',
+    'arrivalRunway',
+    'departureTimezone',
+    'arrivalTimezone',
+    'seat',
+  ];
+  for (final key in keys) {
+    final value = item[key];
+    if (value == null) continue;
+    details[key] = '$value';
+  }
+  return details.isEmpty ? null : details;
 }
 
 DateTime? _date(Object? value) {

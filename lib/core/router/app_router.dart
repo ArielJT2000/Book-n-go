@@ -103,10 +103,24 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(
+      path: '/trips/:tripId/flights/:eventId',
+      pageBuilder: (context, state) {
+        return fadeUpPage(
+          state,
+          FlightDetailScreen(
+            tripId: state.pathParameters['tripId']!,
+            eventId: state.pathParameters['eventId']!,
+          ),
+        );
+      },
+    ),
+    GoRoute(
       path: '/flights/:flightId',
       pageBuilder: (context, state) {
-        final flightId = state.pathParameters['flightId']!;
-        return fadeUpPage(state, FlightDetailScreen(flightId: flightId));
+        return fadeUpPage(
+          state,
+          const MissingFlightScreen(),
+        );
       },
     ),
     GoRoute(
